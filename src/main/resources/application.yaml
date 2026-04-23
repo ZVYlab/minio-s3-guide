@@ -1,0 +1,28 @@
+server:
+  servlet:
+    context-path: /api/v1/storage
+  port: 8090
+
+spring:
+  # --- Конфигурация Spring Cloud AWS ---
+  cloud:
+    aws:
+      credentials:
+        # Используем ключи из docker-compose.yml
+        access-key: ${MINIO_ACCESS_KEY:admin}
+        secret-key: ${MINIO_SECRET_KEY:admin123}
+      s3:
+        # Указываем наш API-эндпоинт MinIO
+        endpoint: ${MINIO_ENDPOINT:http://localhost:9010}
+        # КРИТИЧЕСКИ ВАЖНО для MinIO: использовать доступ в стиле path-style
+        path-style-access-enabled: true
+      region:
+        # Регион для MinIO не важен, но обязателен для SDK. us-east-1.
+        static: us-east-1
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 12MB
+
+minio:
+  bucket: ${MINIO_BUCKET_NAME:demobucket}

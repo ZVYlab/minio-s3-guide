@@ -1,0 +1,28 @@
+services:
+  minio:
+    # Используемый образ Docker. Рекомендуется указывать конкретный тег для стабильности.
+    image: minio/minio:RELEASE.2024-04-18T19-09-19Z
+    container_name: minio-example
+    command: server /data --address ":9010" --console-address ":9011"
+    restart: unless-stopped
+    environment:
+      MINIO_ACCESS_KEY: admin
+      MINIO_SECRET_KEY: admin123
+    # Проброс портов с хост-машины в контейнер.
+    ports:
+      - "9010:9010" # API port
+      - "9011:9011" # Console port
+    volumes:
+      - minio-data:/data
+    deploy:
+      resources:
+        limits:
+          memory: 1024m
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "5"
+
+volumes:
+  minio-data:
